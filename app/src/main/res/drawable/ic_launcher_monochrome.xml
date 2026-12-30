@@ -1,0 +1,20 @@
+<?xml version="1.0" encoding="utf-8"?>
+<vector xmlns:android="http://schemas.android.com/apk/res/android"
+    android:width="108dp"
+    android:height="108dp"
+    android:viewportWidth="108"
+    android:viewportHeight="108">
+    <!-- Minimalist monochrome pulse flame + iron ring inside center 66dp safe zone (21..87) -->
+    <group
+        android:pivotX="54"
+        android:pivotY="54"
+        android:scaleX="0.88"
+        android:scaleY="0.88">
+        <path
+            android:fillColor="#000000"
+            android:pathData="M54,23 C36.9,23 23,36.9 23,54 C23,71.1 36.9,85 54,85 C71.1,85 85,71.1 85,54 C85,43.2 79.5,33.7 71.1,28.1 L67.6,33.3 C74.3,37.8 78.7,45.4 78.7,54 C78.7,67.6 67.6,78.7 54,78.7 C40.4,78.7 29.3,67.6 29.3,54 C29.3,40.4 40.4,29.3 54,29.3 C55.6,29.3 57.1,29.5 58.6,29.8 L59.8,23.6 C57.9,23.2 56,23 54,23 Z" />
+        <path
+            android:fillColor="#000000"
+            android:pathData="M56.5,27 C59.8,37.2 66.2,43.1 66.2,54.8 C66.2,63.2 60.4,69.5 54,69.5 C46.8,69.5 41.2,63.6 41.2,55.5 C41.2,48.6 45.4,44.2 48.2,39.8 C48.7,43.5 50.8,45.2 50.8,45.2 C51.6,38.4 55.2,33.4 56.5,27 Z" />
+    </group>
+</vector>

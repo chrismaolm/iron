@@ -1,0 +1,8 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <color name="ic_launcher_background">#141416</color>
+    <color name="iron_red">#D32F2F</color>
+    <color name="iron_orange">#E65100</color>
+    <color name="iron_black">#0E0E10</color>
+    <color name="iron_white">#FFFFFF</color>
+</resources>

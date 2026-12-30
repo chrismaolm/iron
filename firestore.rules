@@ -1,0 +1,173 @@
+rules_version = '2';
+
+service cloud.firestore {
+  match /databases/{database}/documents {
+
+    // Global default-deny safety net
+    match /{document=**} {
+      allow read, write: if false;
+    }
+
+    function isSignedIn() {
+      return request.auth != null;
+    }
+
+    function isOwner(userId) {
+      return isSignedIn() && request.auth.uid == userId;
+    }
+
+    function isValidId(id) {
+      return id is string && id.size() >= 1 && id.size() <= 128 && id.matches('^[a-zA-Z0-9_\\-]+$');
+    }
+
+    function isValidDateKey(val) {
+      return val is string && val.size() == 10 && val.matches('^\\d{4}-\\d{2}-\\d{2}$');
+    }
+
+    function incoming() {
+      return request.resource.data;
+    }
+
+    function existing() {
+      return resource.data;
+    }
+
+    function isValidTimestamp(ts) {
+      return ts is timestamp && ts <= request.time;
+    }
+
+    function isValidWorkout(data, userId) {
+      return data.userId is string && data.userId == userId &&
+        data.title is string && data.title.size() >= 1 && data.title.size() <= 100 &&
+        data.category in ['STRENGTH', 'CARDIO', 'HIIT', 'MOBILITY'] &&
+        data.durationMinutes is int && data.durationMinutes >= 0 && data.durationMinutes <= 600 &&
+        data.caloriesBurned is int && data.caloriesBurned >= 0 && data.caloriesBurned <= 5000 &&
+        data.completed is bool &&
+        isValidDateKey(data.dateKey) &&
+        (!('notes' in data) || (data.notes is string && data.notes.size() <= 300)) &&
+        isValidTimestamp(data.createdAt) &&
+        isValidTimestamp(data.updatedAt);
+    }
+
+    function isValidMeal(data, userId) {
+      return data.userId is string && data.userId == userId &&
+        data.name is string && data.name.size() >= 1 && data.name.size() <= 100 &&
+        data.mealType in ['BREAKFAST', 'LUNCH', 'DINNER', 'SNACK'] &&
+        data.calories is int && data.calories >= 0 && data.calories <= 6000 &&
+        data.proteinGrams is int && data.proteinGrams >= 0 && data.proteinGrams <= 500 &&
+        data.carbsGrams is int && data.carbsGrams >= 0 && data.carbsGrams <= 800 &&
+        data.fatGrams is int && data.fatGrams >= 0 && data.fatGrams <= 400 &&
+        isValidDateKey(data.dateKey) &&
+        isValidTimestamp(data.createdAt) &&
+        isValidTimestamp(data.updatedAt);
+    }
+
+    function isValidWeight(data, userId) {
+      return data.userId is string && data.userId == userId &&
+        (data.weightKg is int || data.weightKg is float) &&
+        data.weightKg >= 20 && data.weightKg <= 400 &&
+        isValidDateKey(data.dateKey) &&
+        (!('note' in data) || (data.note is string && data.note.size() <= 200)) &&
+        isValidTimestamp(data.createdAt) &&
+        isValidTimestamp(data.updatedAt);
+    }
+
+    function isValidRating(data, userId) {
+      return data.userId is string && data.userId == userId &&
+        isValidDateKey(data.dateKey) &&
+        data.score is int && data.score >= 1 && data.score <= 10 &&
+        data.tags is list && data.tags.size() <= 6 &&
+        (data.tags.size() == 0 || (data.tags[0] is string && data.tags[0].size() <= 40)) &&
+        (!('note' in data) || (data.note is string && data.note.size() <= 300)) &&
+        isValidTimestamp(data.createdAt) &&
+        isValidTimestamp(data.updatedAt);
+    }
+
+    function isValidSettings(data, userId) {
+      return data.userId is string && data.userId == userId &&
+        data.dailyCalorieBurnGoal is int && data.dailyCalorieBurnGoal >= 100 && data.dailyCalorieBurnGoal <= 5000 &&
+        data.dailyCalorieIntakeGoal is int && data.dailyCalorieIntakeGoal >= 800 && data.dailyCalorieIntakeGoal <= 8000 &&
+        (data.targetWeightKg is int || data.targetWeightKg is float) &&
+        data.targetWeightKg >= 20 && data.targetWeightKg <= 400 &&
+        data.preferredLanguage is string && data.preferredLanguage in ['en', 'zh', 'ja', 'ko', 'es'] &&
+        data.themeMode in ['SYSTEM', 'LIGHT', 'DARK'] &&
+        isValidTimestamp(data.createdAt) &&
+        isValidTimestamp(data.updatedAt);
+    }
+
+    match /users/{userId}/workouts/{workoutId} {
+      allow list: if isOwner(userId);
+      allow get: if isOwner(userId) && isValidId(workoutId);
+      allow create: if isOwner(userId) && isValidId(workoutId) &&
+        incoming().keys().hasAll(['userId', 'title', 'category', 'durationMinutes', 'caloriesBurned', 'completed', 'dateKey', 'createdAt', 'updatedAt']) &&
+        incoming().keys().hasOnly(['userId', 'title', 'category', 'durationMinutes', 'caloriesBurned', 'completed', 'dateKey', 'notes', 'createdAt', 'updatedAt']) &&
+        isValidWorkout(incoming(), userId);
+      allow update: if isOwner(userId) && isValidId(workoutId) &&
+        isValidWorkout(incoming(), userId) &&
+        incoming().userId == existing().userId &&
+        incoming().createdAt == existing().createdAt &&
+        incoming().diff(existing()).affectedKeys().hasOnly(['title', 'category', 'durationMinutes', 'caloriesBurned', 'completed', 'dateKey', 'notes', 'updatedAt']);
+      allow delete: if isOwner(userId) && isValidId(workoutId);
+    }
+
+    match /users/{userId}/meals/{mealId} {
+      allow list: if isOwner(userId);
+      allow get: if isOwner(userId) && isValidId(mealId);
+      allow create: if isOwner(userId) && isValidId(mealId) &&
+        incoming().keys().hasAll(['userId', 'name', 'mealType', 'calories', 'proteinGrams', 'carbsGrams', 'fatGrams', 'dateKey', 'createdAt', 'updatedAt']) &&
+        incoming().keys().hasOnly(['userId', 'name', 'mealType', 'calories', 'proteinGrams', 'carbsGrams', 'fatGrams', 'dateKey', 'createdAt', 'updatedAt']) &&
+        isValidMeal(incoming(), userId);
+      allow update: if isOwner(userId) && isValidId(mealId) &&
+        isValidMeal(incoming(), userId) &&
+        incoming().userId == existing().userId &&
+        incoming().createdAt == existing().createdAt &&
+        incoming().diff(existing()).affectedKeys().hasOnly(['name', 'mealType', 'calories', 'proteinGrams', 'carbsGrams', 'fatGrams', 'dateKey', 'updatedAt']);
+      allow delete: if isOwner(userId) && isValidId(mealId);
+    }
+
+    match /users/{userId}/weights/{weightId} {
+      allow list: if isOwner(userId);
+      allow get: if isOwner(userId) && isValidId(weightId);
+      allow create: if isOwner(userId) && isValidId(weightId) &&
+        incoming().keys().hasAll(['userId', 'weightKg', 'dateKey', 'createdAt', 'updatedAt']) &&
+        incoming().keys().hasOnly(['userId', 'weightKg', 'dateKey', 'note', 'createdAt', 'updatedAt']) &&
+        isValidWeight(incoming(), userId);
+      allow update: if isOwner(userId) && isValidId(weightId) &&
+        isValidWeight(incoming(), userId) &&
+        incoming().userId == existing().userId &&
+        incoming().createdAt == existing().createdAt &&
+        incoming().diff(existing()).affectedKeys().hasOnly(['weightKg', 'dateKey', 'note', 'updatedAt']);
+      allow delete: if isOwner(userId) && isValidId(weightId);
+    }
+
+    match /users/{userId}/ratings/{ratingId} {
+      allow list: if isOwner(userId);
+      allow get: if isOwner(userId) && isValidId(ratingId);
+      allow create: if isOwner(userId) && isValidId(ratingId) &&
+        incoming().keys().hasAll(['userId', 'dateKey', 'score', 'tags', 'createdAt', 'updatedAt']) &&
+        incoming().keys().hasOnly(['userId', 'dateKey', 'score', 'tags', 'note', 'createdAt', 'updatedAt']) &&
+        isValidRating(incoming(), userId);
+      allow update: if isOwner(userId) && isValidId(ratingId) &&
+        isValidRating(incoming(), userId) &&
+        incoming().userId == existing().userId &&
+        incoming().createdAt == existing().createdAt &&
+        incoming().diff(existing()).affectedKeys().hasOnly(['dateKey', 'score', 'tags', 'note', 'updatedAt']);
+      allow delete: if isOwner(userId) && isValidId(ratingId);
+    }
+
+    match /users/{userId}/profile/{docId} {
+      allow list: if isOwner(userId);
+      allow get: if isOwner(userId) && isValidId(docId);
+      allow create: if isOwner(userId) && isValidId(docId) && docId == 'settings' &&
+        incoming().keys().hasAll(['userId', 'dailyCalorieBurnGoal', 'dailyCalorieIntakeGoal', 'targetWeightKg', 'preferredLanguage', 'themeMode', 'createdAt', 'updatedAt']) &&
+        incoming().keys().hasOnly(['userId', 'dailyCalorieBurnGoal', 'dailyCalorieIntakeGoal', 'targetWeightKg', 'preferredLanguage', 'themeMode', 'createdAt', 'updatedAt']) &&
+        isValidSettings(incoming(), userId);
+      allow update: if isOwner(userId) && isValidId(docId) && docId == 'settings' &&
+        isValidSettings(incoming(), userId) &&
+        incoming().userId == existing().userId &&
+        incoming().createdAt == existing().createdAt &&
+        incoming().diff(existing()).affectedKeys().hasOnly(['dailyCalorieBurnGoal', 'dailyCalorieIntakeGoal', 'targetWeightKg', 'preferredLanguage', 'themeMode', 'updatedAt']);
+      allow delete: if isOwner(userId) && isValidId(docId) && docId == 'settings';
+    }
+  }
+}

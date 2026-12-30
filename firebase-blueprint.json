@@ -1,0 +1,107 @@
+{
+  "entities": {
+    "Workout": {
+      "title": "Workout",
+      "description": "A daily exercise plan entry with duration, calories burned, and completion state.",
+      "type": "object",
+      "properties": {
+        "userId": { "type": "string", "description": "Owner Firebase Auth UID." },
+        "title": { "type": "string", "description": "Exercise title (1-100 chars)." },
+        "category": { "type": "string", "enum": ["STRENGTH", "CARDIO", "HIIT", "MOBILITY"] },
+        "durationMinutes": { "type": "integer", "description": "Duration in minutes (0-600)." },
+        "caloriesBurned": { "type": "integer", "description": "Calories burned in kcal (0-5000)." },
+        "completed": { "type": "boolean", "description": "Whether the workout is completed." },
+        "dateKey": { "type": "string", "description": "Calendar day key YYYY-MM-DD." },
+        "notes": { "type": "string", "description": "Optional notes up to 300 chars." },
+        "createdAt": { "type": "string", "format": "date-time", "description": "Client writes FieldValue.serverTimestamp()." },
+        "updatedAt": { "type": "string", "format": "date-time", "description": "Client writes FieldValue.serverTimestamp()." }
+      },
+      "required": ["userId", "title", "category", "durationMinutes", "caloriesBurned", "completed", "dateKey", "createdAt", "updatedAt"]
+    },
+    "Meal": {
+      "title": "Meal",
+      "description": "A daily food calorie and macronutrient intake entry.",
+      "type": "object",
+      "properties": {
+        "userId": { "type": "string", "description": "Owner Firebase Auth UID." },
+        "name": { "type": "string", "description": "Food or meal name (1-100 chars)." },
+        "mealType": { "type": "string", "enum": ["BREAKFAST", "LUNCH", "DINNER", "SNACK"] },
+        "calories": { "type": "integer", "description": "Calories in kcal (0-6000)." },
+        "proteinGrams": { "type": "integer", "description": "Protein in grams (0-500)." },
+        "carbsGrams": { "type": "integer", "description": "Carbs in grams (0-800)." },
+        "fatGrams": { "type": "integer", "description": "Fat in grams (0-400)." },
+        "dateKey": { "type": "string", "description": "Calendar day key YYYY-MM-DD." },
+        "createdAt": { "type": "string", "format": "date-time", "description": "Client writes FieldValue.serverTimestamp()." },
+        "updatedAt": { "type": "string", "format": "date-time", "description": "Client writes FieldValue.serverTimestamp()." }
+      },
+      "required": ["userId", "name", "mealType", "calories", "proteinGrams", "carbsGrams", "fatGrams", "dateKey", "createdAt", "updatedAt"]
+    },
+    "WeightEntry": {
+      "title": "WeightEntry",
+      "description": "A body weight record used for trend charts and weekly reports.",
+      "type": "object",
+      "properties": {
+        "userId": { "type": "string", "description": "Owner Firebase Auth UID." },
+        "weightKg": { "type": "number", "description": "Weight in kilograms (20-400)." },
+        "dateKey": { "type": "string", "description": "Calendar day key YYYY-MM-DD." },
+        "note": { "type": "string", "description": "Optional note up to 200 chars." },
+        "createdAt": { "type": "string", "format": "date-time", "description": "Client writes FieldValue.serverTimestamp()." },
+        "updatedAt": { "type": "string", "format": "date-time", "description": "Client writes FieldValue.serverTimestamp()." }
+      },
+      "required": ["userId", "weightKg", "dateKey", "createdAt", "updatedAt"]
+    },
+    "DailyRating": {
+      "title": "DailyRating",
+      "description": "Daily self-rating score (1-10) with reflection tags and note.",
+      "type": "object",
+      "properties": {
+        "userId": { "type": "string", "description": "Owner Firebase Auth UID." },
+        "dateKey": { "type": "string", "description": "Calendar day key YYYY-MM-DD." },
+        "score": { "type": "integer", "description": "Self-rating score (1-10)." },
+        "tags": { "type": "array", "description": "Up to 6 short reflection tags." },
+        "note": { "type": "string", "description": "Optional reflection note up to 300 chars." },
+        "createdAt": { "type": "string", "format": "date-time", "description": "Client writes FieldValue.serverTimestamp()." },
+        "updatedAt": { "type": "string", "format": "date-time", "description": "Client writes FieldValue.serverTimestamp()." }
+      },
+      "required": ["userId", "dateKey", "score", "tags", "createdAt", "updatedAt"]
+    },
+    "UserSettings": {
+      "title": "UserSettings",
+      "description": "Synced daily calorie goals, target weight, language, and theme preference.",
+      "type": "object",
+      "properties": {
+        "userId": { "type": "string", "description": "Owner Firebase Auth UID." },
+        "dailyCalorieBurnGoal": { "type": "integer", "description": "Daily burn goal in kcal (100-5000)." },
+        "dailyCalorieIntakeGoal": { "type": "integer", "description": "Daily intake goal in kcal (800-8000)." },
+        "targetWeightKg": { "type": "number", "description": "Target weight in kg (20-400)." },
+        "preferredLanguage": { "type": "string", "description": "ISO language code (en, zh, ja, ko, es)." },
+        "themeMode": { "type": "string", "enum": ["SYSTEM", "LIGHT", "DARK"] },
+        "createdAt": { "type": "string", "format": "date-time", "description": "Client writes FieldValue.serverTimestamp()." },
+        "updatedAt": { "type": "string", "format": "date-time", "description": "Client writes FieldValue.serverTimestamp()." }
+      },
+      "required": ["userId", "dailyCalorieBurnGoal", "dailyCalorieIntakeGoal", "targetWeightKg", "preferredLanguage", "themeMode", "createdAt", "updatedAt"]
+    }
+  },
+  "firestore": {
+    "/users/{userId}/workouts/{workoutId}": {
+      "schema": { "$ref": "Workout" },
+      "description": "Per-user daily workout plans and completed exercise logs."
+    },
+    "/users/{userId}/meals/{mealId}": {
+      "schema": { "$ref": "Meal" },
+      "description": "Per-user daily food calorie and macro logs."
+    },
+    "/users/{userId}/weights/{weightId}": {
+      "schema": { "$ref": "WeightEntry" },
+      "description": "Per-user body weight entries."
+    },
+    "/users/{userId}/ratings/{ratingId}": {
+      "schema": { "$ref": "DailyRating" },
+      "description": "Per-user daily self-rating records."
+    },
+    "/users/{userId}/profile/{docId}": {
+      "schema": { "$ref": "UserSettings" },
+      "description": "Per-user synced fitness goals and preferences."
+    }
+  }
+}

@@ -1,0 +1,6 @@
+{
+  "name": "IronPulse",
+  "description": "A Material 3 fitness tracker featuring daily workout plans, calorie burn and meal logging, statistical charts, weight trends with weekly reports, daily motivational quote cards, self-rating, dark mode, multi-language support, and Firebase cloud sync.",
+  "requestFramePermissions": [],
+  "majorCapabilities": ["MAJOR_CAPABILITY_SERVER_SIDE_GEMINI_API"]
+}
